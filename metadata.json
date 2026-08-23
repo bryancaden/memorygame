@@ -1,0 +1,6 @@
+{
+  "name": "樂高兄弟記憶冒險：大腦專注力訓練營",
+  "description": "結合記憶宮殿、間隔重複與五大專注力遊戲（舒爾特任務、樂高拼圖、數字重組、方格亮燈及卡片記憶）的樂高兄弟闖關主題訓練APP，具備雲端同步、進度數據分析與好友排行榜。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

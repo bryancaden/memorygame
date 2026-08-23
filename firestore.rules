@@ -1,0 +1,92 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // Schemas
+    function isValidUserProfile(data) {
+      return data.uid == request.auth.uid
+        && data.nickname is string
+        && data.nickname.size() <= 100
+        && data.totalBricks is int
+        && data.stagesCleared is int
+        && data.unlockedRooms is int
+        && data.avatar is map
+        && data.updatedAt is string;
+    }
+
+    function isValidPalaces(data) {
+      return data.palaces is list
+        && data.updatedAt is string;
+    }
+
+    function isValidSpacedCards(data) {
+      return data.cards is list
+        && data.updatedAt is string;
+    }
+
+    function isValidSession(data) {
+      return data.uid == request.auth.uid
+        && data.gameType is string
+        && data.score is int
+        && data.timeSpent is int
+        && data.bricksEarned is int
+        && data.date is string
+        && data.updatedAt is string;
+    }
+
+    // Users
+    match /users/{userId} {
+      allow get: if isValidId(userId);
+      allow list: if true;
+      allow create, update: if isValidId(userId) && isOwner(userId) && isValidUserProfile(incoming());
+      allow delete: if isValidId(userId) && isOwner(userId);
+    }
+
+    // Palaces
+    match /palaces/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow create, update: if isValidId(userId) && isOwner(userId) && isValidPalaces(incoming());
+      allow delete: if isValidId(userId) && isOwner(userId);
+    }
+
+    // Spaced Cards
+    match /spacedCards/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow create, update: if isValidId(userId) && isOwner(userId) && isValidSpacedCards(incoming());
+      allow delete: if isValidId(userId) && isOwner(userId);
+    }
+
+    // Sessions
+    match /sessions/{sessionId} {
+      allow get: if isValidId(sessionId) && isSignedIn() && (existing() == null || existing().uid == request.auth.uid);
+      allow create: if isValidId(sessionId) && isSignedIn() && incoming().uid == request.auth.uid && isValidSession(incoming());
+      allow update: if isValidId(sessionId) && isSignedIn() && existing().uid == request.auth.uid && incoming().uid == request.auth.uid && isValidSession(incoming());
+      allow delete: if isValidId(sessionId) && isSignedIn() && existing().uid == request.auth.uid;
+    }
+  }
+}

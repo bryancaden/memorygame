@@ -1,0 +1,138 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User profile with bricks and avatar details",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string"
+        },
+        "nickname": {
+          "type": "string"
+        },
+        "totalBricks": {
+          "type": "integer"
+        },
+        "stagesCleared": {
+          "type": "integer"
+        },
+        "unlockedRooms": {
+          "type": "integer"
+        },
+        "avatar": {
+          "type": "object"
+        },
+        "updatedAt": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "uid",
+        "nickname",
+        "totalBricks",
+        "stagesCleared",
+        "unlockedRooms",
+        "avatar",
+        "updatedAt"
+      ]
+    },
+    "PalacesData": {
+      "title": "PalacesData",
+      "description": "User's memory palaces",
+      "type": "object",
+      "properties": {
+        "palaces": {
+          "type": "array"
+        },
+        "updatedAt": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "palaces",
+        "updatedAt"
+      ]
+    },
+    "SpacedCardsData": {
+      "title": "SpacedCardsData",
+      "description": "User's spaced repetition memory cards",
+      "type": "object",
+      "properties": {
+        "cards": {
+          "type": "array"
+        },
+        "updatedAt": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "cards",
+        "updatedAt"
+      ]
+    },
+    "GameSessionData": {
+      "title": "GameSessionData",
+      "description": "A saved game session",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "gameType": {
+          "type": "string"
+        },
+        "score": {
+          "type": "integer"
+        },
+        "timeSpent": {
+          "type": "integer"
+        },
+        "difficulty": {
+          "type": "string"
+        },
+        "bricksEarned": {
+          "type": "integer"
+        },
+        "date": {
+          "type": "string"
+        },
+        "uid": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "gameType",
+        "score",
+        "timeSpent",
+        "difficulty",
+        "bricksEarned",
+        "date",
+        "uid",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "User profile information"
+    },
+    "/palaces/{userId}": {
+      "schema": "PalacesData",
+      "description": "User's memory palaces"
+    },
+    "/spacedCards/{userId}": {
+      "schema": "SpacedCardsData",
+      "description": "User's spaced repetition memory cards"
+    },
+    "/sessions/{sessionId}": {
+      "schema": "GameSessionData",
+      "description": "A saved game session score"
+    }
+  }
+}
