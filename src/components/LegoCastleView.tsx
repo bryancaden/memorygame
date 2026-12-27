@@ -6,6 +6,7 @@ interface LegoCastleViewProps {
   userProfile: UserProfile;
   setUserProfile: React.Dispatch<React.SetStateAction<UserProfile>>;
   onUnlockRoom: (updatedProfile?: UserProfile) => void;
+  defaultSoundEnabled?: boolean;
 }
 
 interface PlacedBrick {
@@ -253,7 +254,8 @@ const templatesList: LegoTemplate[] = [
 export default function LegoCastleView({
   userProfile,
   setUserProfile,
-  onUnlockRoom
+  onUnlockRoom,
+  defaultSoundEnabled = true,
 }: LegoCastleViewProps) {
   const [activeTemplateId, setActiveTemplateId] = useState<string>('duck');
   const [buildMode, setBuildMode] = useState<'blueprint' | 'free'>('blueprint');
@@ -261,7 +263,11 @@ export default function LegoCastleView({
   const [activeLayer, setActiveLayer] = useState<number>(0);
   const [guideEnabled, setGuideEnabled] = useState<boolean>(true);
   const [toolType, setToolType] = useState<'build' | 'erase'>('build');
-  const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
+  const [soundEnabled, setSoundEnabled] = useState<boolean>(defaultSoundEnabled);
+
+  useEffect(() => {
+    setSoundEnabled(defaultSoundEnabled);
+  }, [defaultSoundEnabled]);
 
   // Loaded user builds state (mapped by user ID + templateId / 'free')
   const [placedBricks, setPlacedBricks] = useState<PlacedBrick[]>(() => {

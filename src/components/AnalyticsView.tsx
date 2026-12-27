@@ -56,7 +56,9 @@ export default function AnalyticsView({ gameHistory, palaces, spacedCards }: Ana
     'focus-puzzle': '專注拼圖',
     'number-reorder': '數字重組',
     'light-grid': '亮燈記憶',
-    'card-memory': '卡片配對'
+    'card-memory': '卡片配對',
+    'flash-count': '閃視數數',
+    'corner-flash': '四角閃視'
   };
 
   const scoresByGameType = Object.keys(gameTypeLabels).map(type => {

@@ -6,7 +6,7 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
-    // Helpers
+    // Core Helpers
     function isSignedIn() {
       return request.auth != null;
     }
@@ -24,69 +24,217 @@ service cloud.firestore {
     }
 
     function isValidId(id) {
-      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
     }
 
-    // Schemas
+    function isValidAvatar(avatar) {
+      return avatar is map
+        && avatar.keys().hasAll(['head', 'torso', 'legs', 'accessory'])
+        && avatar.keys().hasOnly(['head', 'torso', 'legs', 'accessory'])
+        && avatar.head is string && avatar.head in ['yellow', 'orange', 'white']
+        && avatar.torso is string && avatar.torso in ['red', 'blue', 'green', 'black', 'purple']
+        && avatar.legs is string && avatar.legs in ['blue', 'black', 'brown', 'green', 'yellow']
+        && avatar.accessory is string && avatar.accessory in ['none', 'cap', 'helmet', 'hair'];
+    }
+
+    function isValidPreferences(prefs) {
+      return prefs is map
+        && prefs.keys().hasAll(['soundEnabled', 'defaultDifficulty'])
+        && prefs.keys().hasOnly(['soundEnabled', 'defaultDifficulty'])
+        && prefs.soundEnabled is bool
+        && prefs.defaultDifficulty is string
+        && prefs.defaultDifficulty in ['easy', 'medium', 'hard'];
+    }
+
+    // Entity Validation Blueprints (Anti-Update-Gap & Strict Schema)
     function isValidUserProfile(data) {
-      return data.uid == request.auth.uid
+      return data.keys().hasAll([
+          'uid',
+          'nickname',
+          'totalBricks',
+          'stagesCleared',
+          'unlockedRooms',
+          'avatar',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'nickname',
+          'bio',
+          'totalBricks',
+          'stagesCleared',
+          'unlockedRooms',
+          'avatar',
+          'preferences',
+          'updatedAt'
+        ])
+        && data.uid is string
+        && data.uid == request.auth.uid
+        && isValidId(data.uid)
         && data.nickname is string
-        && data.nickname.size() <= 100
+        && data.nickname.size() >= 1
+        && data.nickname.size() <= 30
+        && (!('bio' in data) || (data.bio is string && data.bio.size() <= 80))
         && data.totalBricks is int
+        && data.totalBricks >= 0
+        && data.totalBricks <= 1000000
         && data.stagesCleared is int
+        && data.stagesCleared >= 0
+        && data.stagesCleared <= 100000
         && data.unlockedRooms is int
-        && data.avatar is map
-        && data.updatedAt is string;
+        && data.unlockedRooms >= 1
+        && data.unlockedRooms <= 100
+        && isValidAvatar(data.avatar)
+        && (!('preferences' in data) || isValidPreferences(data.preferences))
+        && data.updatedAt is string
+        && data.updatedAt.size() >= 1
+        && data.updatedAt.size() <= 40;
     }
 
     function isValidPalaces(data) {
-      return data.palaces is list
-        && data.updatedAt is string;
+      return data.keys().hasAll(['palaces', 'updatedAt'])
+        && data.keys().hasOnly(['palaces', 'updatedAt'])
+        && data.palaces is list
+        && data.palaces.size() <= 50
+        && data.updatedAt is string
+        && data.updatedAt.size() >= 1
+        && data.updatedAt.size() <= 40;
     }
 
     function isValidSpacedCards(data) {
-      return data.cards is list
-        && data.updatedAt is string;
+      return data.keys().hasAll(['cards', 'updatedAt'])
+        && data.keys().hasOnly(['cards', 'updatedAt'])
+        && data.cards is list
+        && data.cards.size() <= 500
+        && data.updatedAt is string
+        && data.updatedAt.size() >= 1
+        && data.updatedAt.size() <= 40;
     }
 
     function isValidSession(data) {
-      return data.uid == request.auth.uid
+      return data.keys().hasAll([
+          'id',
+          'gameType',
+          'score',
+          'timeSpent',
+          'difficulty',
+          'bricksEarned',
+          'date',
+          'uid',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'gameType',
+          'score',
+          'timeSpent',
+          'difficulty',
+          'bricksEarned',
+          'date',
+          'uid',
+          'updatedAt'
+        ])
+        && data.uid is string
+        && data.uid == request.auth.uid
+        && isValidId(data.uid)
+        && data.id is string
+        && data.id.size() >= 1
+        && data.id.size() <= 64
         && data.gameType is string
+        && data.gameType.size() >= 1
+        && data.gameType.size() <= 40
         && data.score is int
+        && data.score >= 0
         && data.timeSpent is int
+        && data.timeSpent >= 0
+        && data.difficulty is string
+        && data.difficulty.size() >= 1
+        && data.difficulty.size() <= 24
         && data.bricksEarned is int
+        && data.bricksEarned >= 0
+        && data.bricksEarned <= 10000
         && data.date is string
-        && data.updatedAt is string;
+        && data.date.size() >= 1
+        && data.date.size() <= 40
+        && data.updatedAt is string
+        && data.updatedAt.size() >= 1
+        && data.updatedAt.size() <= 40;
     }
 
-    // Users
+    // Public user profiles (strictly PII-free; email is kept in Firebase Auth only)
     match /users/{userId} {
       allow get: if isValidId(userId);
-      allow list: if true;
-      allow create, update: if isValidId(userId) && isOwner(userId) && isValidUserProfile(incoming());
+      allow list: if request.query.limit != null && request.query.limit <= 50;
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming());
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'nickname',
+          'bio',
+          'totalBricks',
+          'stagesCleared',
+          'unlockedRooms',
+          'avatar',
+          'preferences',
+          'updatedAt'
+        ]);
       allow delete: if isValidId(userId) && isOwner(userId);
     }
 
-    // Palaces
+    // Private Memory Palaces
     match /palaces/{userId} {
       allow get: if isValidId(userId) && isOwner(userId);
-      allow create, update: if isValidId(userId) && isOwner(userId) && isValidPalaces(incoming());
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidPalaces(incoming());
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidPalaces(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['palaces', 'updatedAt']);
       allow delete: if isValidId(userId) && isOwner(userId);
     }
 
-    // Spaced Cards
+    // Private Spaced Repetition Cards
     match /spacedCards/{userId} {
       allow get: if isValidId(userId) && isOwner(userId);
-      allow create, update: if isValidId(userId) && isOwner(userId) && isValidSpacedCards(incoming());
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidSpacedCards(incoming());
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidSpacedCards(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['cards', 'updatedAt']);
       allow delete: if isValidId(userId) && isOwner(userId);
     }
 
-    // Sessions
+    // Private Game Sessions
     match /sessions/{sessionId} {
-      allow get: if isValidId(sessionId) && isSignedIn() && (existing() == null || existing().uid == request.auth.uid);
-      allow create: if isValidId(sessionId) && isSignedIn() && incoming().uid == request.auth.uid && isValidSession(incoming());
-      allow update: if isValidId(sessionId) && isSignedIn() && existing().uid == request.auth.uid && incoming().uid == request.auth.uid && isValidSession(incoming());
-      allow delete: if isValidId(sessionId) && isSignedIn() && existing().uid == request.auth.uid;
+      allow get: if isValidId(sessionId)
+        && isSignedIn()
+        && existing().uid == request.auth.uid;
+      allow create: if isValidId(sessionId)
+        && isSignedIn()
+        && isValidSession(incoming());
+      allow update: if isValidId(sessionId)
+        && isSignedIn()
+        && isValidSession(incoming())
+        && existing().uid == request.auth.uid
+        && incoming().uid == existing().uid
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'score',
+          'timeSpent',
+          'difficulty',
+          'bricksEarned',
+          'date',
+          'updatedAt'
+        ]);
+      allow delete: if isValidId(sessionId)
+        && isSignedIn()
+        && existing().uid == request.auth.uid;
     }
   }
 }

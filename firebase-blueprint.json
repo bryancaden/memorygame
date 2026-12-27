@@ -2,14 +2,22 @@
   "entities": {
     "UserProfile": {
       "title": "UserProfile",
-      "description": "User profile with bricks and avatar details",
+      "description": "Public user profile with bricks, LEGO avatar, optional bio, and game preferences (strictly PII-free)",
       "type": "object",
       "properties": {
         "uid": {
-          "type": "string"
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
         },
         "nickname": {
-          "type": "string"
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 30
+        },
+        "bio": {
+          "type": "string",
+          "maxLength": 80
         },
         "totalBricks": {
           "type": "integer"
@@ -21,10 +29,16 @@
           "type": "integer"
         },
         "avatar": {
-          "type": "object"
+          "type": "object",
+          "description": "LEGO minifigure customization (head, torso, legs, accessory)"
+        },
+        "preferences": {
+          "type": "object",
+          "description": "Global game preferences (soundEnabled boolean, defaultDifficulty easy|medium|hard)"
         },
         "updatedAt": {
-          "type": "string"
+          "type": "string",
+          "maxLength": 40
         }
       },
       "required": [
@@ -39,14 +53,15 @@
     },
     "PalacesData": {
       "title": "PalacesData",
-      "description": "User's memory palaces",
+      "description": "User's private memory palaces",
       "type": "object",
       "properties": {
         "palaces": {
           "type": "array"
         },
         "updatedAt": {
-          "type": "string"
+          "type": "string",
+          "maxLength": 40
         }
       },
       "required": [
@@ -56,14 +71,15 @@
     },
     "SpacedCardsData": {
       "title": "SpacedCardsData",
-      "description": "User's spaced repetition memory cards",
+      "description": "User's private spaced repetition memory cards",
       "type": "object",
       "properties": {
         "cards": {
           "type": "array"
         },
         "updatedAt": {
-          "type": "string"
+          "type": "string",
+          "maxLength": 40
         }
       },
       "required": [
@@ -73,14 +89,16 @@
     },
     "GameSessionData": {
       "title": "GameSessionData",
-      "description": "A saved game session",
+      "description": "A saved private game session record",
       "type": "object",
       "properties": {
         "id": {
-          "type": "string"
+          "type": "string",
+          "maxLength": 64
         },
         "gameType": {
-          "type": "string"
+          "type": "string",
+          "maxLength": 40
         },
         "score": {
           "type": "integer"
@@ -89,19 +107,24 @@
           "type": "integer"
         },
         "difficulty": {
-          "type": "string"
+          "type": "string",
+          "maxLength": 24
         },
         "bricksEarned": {
           "type": "integer"
         },
         "date": {
-          "type": "string"
+          "type": "string",
+          "maxLength": 40
         },
         "uid": {
-          "type": "string"
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
         },
         "updatedAt": {
-          "type": "string"
+          "type": "string",
+          "maxLength": 40
         }
       },
       "required": [
@@ -120,19 +143,19 @@
   "firestore": {
     "/users/{userId}": {
       "schema": "UserProfile",
-      "description": "User profile information"
+      "description": "Public user profile and preferences (no PII)"
     },
     "/palaces/{userId}": {
       "schema": "PalacesData",
-      "description": "User's memory palaces"
+      "description": "Private user memory palaces"
     },
     "/spacedCards/{userId}": {
       "schema": "SpacedCardsData",
-      "description": "User's spaced repetition memory cards"
+      "description": "Private user spaced repetition memory cards"
     },
     "/sessions/{sessionId}": {
       "schema": "GameSessionData",
-      "description": "A saved game session score"
+      "description": "Private saved game session record"
     }
   }
 }

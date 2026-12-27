@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { GameSession } from '../types';
+import { GameSession, DifficultyPreference } from '../types';
 import { Play, RotateCw, Eye, Check, ShieldCheck, Heart } from 'lucide-react';
 
 interface FocusPuzzleViewProps {
   onGameComplete: (session: GameSession) => void;
   onBricksEarned: (count: number) => void;
   onClose?: () => void;
+  defaultDifficulty?: DifficultyPreference;
 }
 
 const colorsList = [
@@ -16,8 +17,8 @@ const colorsList = [
   { key: 'green', bg: 'bg-green-500 border-green-600', hex: '#10B981' }
 ];
 
-export default function FocusPuzzleView({ onGameComplete, onBricksEarned, onClose }: FocusPuzzleViewProps) {
-  const [level, setLevel] = useState<'easy' | 'medium' | 'hard'>('easy');
+export default function FocusPuzzleView({ onGameComplete, onBricksEarned, onClose, defaultDifficulty = 'easy' }: FocusPuzzleViewProps) {
+  const [level, setLevel] = useState<'easy' | 'medium' | 'hard'>(defaultDifficulty);
   const [gameState, setGameState] = useState<'config' | 'memorize' | 'assemble' | 'result'>('config');
   const [gridSize, setGridSize] = useState<number>(3); // 3x3, 4x4, 5x5
   const [targetPattern, setTargetPattern] = useState<string[]>([]);

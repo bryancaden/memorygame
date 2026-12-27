@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { GameSession } from '../types';
+import { GameSession, DifficultyPreference } from '../types';
 import { Play, RotateCw, Eye, CheckCircle2, Trophy } from 'lucide-react';
 
 interface CardMemoryViewProps {
   onGameComplete: (session: GameSession) => void;
   onBricksEarned: (count: number) => void;
   onClose?: () => void;
+  defaultDifficulty?: DifficultyPreference;
 }
 
 interface MemoryCard {
@@ -30,8 +31,10 @@ const cardPool = [
   { icon: '🦖', name: '暴龍組裝' }
 ];
 
-export default function CardMemoryView({ onGameComplete, onBricksEarned, onClose }: CardMemoryViewProps) {
-  const [level, setLevel] = useState<'easy' | 'medium'>('easy'); // 12 or 16 cards
+export default function CardMemoryView({ onGameComplete, onBricksEarned, onClose, defaultDifficulty = 'easy' }: CardMemoryViewProps) {
+  const [level, setLevel] = useState<'easy' | 'medium'>(() =>
+    defaultDifficulty === 'easy' ? 'easy' : 'medium'
+  ); // 12 or 16 cards
   const [gameState, setGameState] = useState<'config' | 'playing' | 'result'>('config');
   const [cards, setCards] = useState<MemoryCard[]>([]);
   const [flippedIndices, setFlippedIndices] = useState<number[]>([]);

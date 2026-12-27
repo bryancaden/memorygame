@@ -1,17 +1,18 @@
 import React, { useState, useEffect } from 'react';
-import { GameSession } from '../types';
+import { GameSession, DifficultyPreference } from '../types';
 import { Play, RotateCw, RefreshCw, Eye, Check, Star, AlertCircle } from 'lucide-react';
 
 interface NumberReorderViewProps {
   onGameComplete: (session: GameSession) => void;
   onBricksEarned: (count: number) => void;
   onClose?: () => void;
+  defaultDifficulty?: DifficultyPreference;
 }
 
 type ReorderMode = 'ascending' | 'descending' | 'reverse';
 
-export default function NumberReorderView({ onGameComplete, onBricksEarned, onClose }: NumberReorderViewProps) {
-  const [level, setLevel] = useState<'easy' | 'medium' | 'hard'>('easy');
+export default function NumberReorderView({ onGameComplete, onBricksEarned, onClose, defaultDifficulty = 'easy' }: NumberReorderViewProps) {
+  const [level, setLevel] = useState<'easy' | 'medium' | 'hard'>(defaultDifficulty);
   const [gameState, setGameState] = useState<'config' | 'show' | 'input' | 'result'>('config');
   const [sequence, setSequence] = useState<number[]>([]);
   const [currentIndex, setCurrentIndex] = useState<number>(0);

@@ -1,22 +1,32 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { GameSession } from '../types';
+import { GameSession, DifficultyPreference } from '../types';
 import { Play, RotateCw, Sparkles, Heart, Trophy, Music } from 'lucide-react';
 
 interface LightGridViewProps {
   onGameComplete: (session: GameSession) => void;
   onBricksEarned: (count: number) => void;
   onClose?: () => void;
+  defaultSoundEnabled?: boolean;
+  defaultDifficulty?: DifficultyPreference;
 }
 
-export default function LightGridView({ onGameComplete, onBricksEarned, onClose }: LightGridViewProps) {
-  const [gridSize, setGridSize] = useState<number>(5); // 5 to 10 slider
+export default function LightGridView({
+  onGameComplete,
+  onBricksEarned,
+  onClose,
+  defaultSoundEnabled = true,
+  defaultDifficulty = 'easy',
+}: LightGridViewProps) {
+  const [gridSize, setGridSize] = useState<number>(() =>
+    defaultDifficulty === 'hard' ? 8 : defaultDifficulty === 'medium' ? 6 : 5
+  ); // 5 to 10 slider
   const [gameState, setGameState] = useState<'config' | 'playing' | 'showing' | 'user-input' | 'result'>('config');
   const [sequence, setSequence] = useState<number[]>([]);
   const [userSequence, setUserSequence] = useState<number[]>([]);
   const [round, setRound] = useState<number>(1);
   const [lives, setLives] = useState<number>(3);
   const [activeCell, setActiveCell] = useState<number | null>(null);
-  const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
+  const [soundEnabled, setSoundEnabled] = useState<boolean>(defaultSoundEnabled);
 
   const audioCtxRef = useRef<AudioContext | null>(null);
 

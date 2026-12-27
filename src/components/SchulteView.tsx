@@ -1,15 +1,18 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { GameSession } from '../types';
+import { GameSession, DifficultyPreference } from '../types';
 import { Play, RotateCw, HelpCircle, Award, CheckCircle } from 'lucide-react';
 
 interface SchulteViewProps {
   onGameComplete: (session: GameSession) => void;
   onBricksEarned: (count: number) => void;
   onClose?: () => void;
+  defaultDifficulty?: DifficultyPreference;
 }
 
-export default function SchulteView({ onGameComplete, onBricksEarned, onClose }: SchulteViewProps) {
-  const [gridSize, setGridSize] = useState<number>(3); // 3x3, 4x4, 5x5
+export default function SchulteView({ onGameComplete, onBricksEarned, onClose, defaultDifficulty = 'easy' }: SchulteViewProps) {
+  const [gridSize, setGridSize] = useState<number>(() =>
+    defaultDifficulty === 'hard' ? 5 : defaultDifficulty === 'medium' ? 4 : 3
+  ); // 3x3, 4x4, 5x5
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [numbers, setNumbers] = useState<number[]>([]);
   const [nextTarget, setNextTarget] = useState<number>(1);
